@@ -1,0 +1,150 @@
+{
+  "schema": "amr-1.0",
+  "amrsim": "0.2.0",
+  "package_hash": "b28d6bad9e24a456",
+  "scenario": "v_lidar_30",
+  "scenario_sha": "f5e0211b5b51c90b",
+  "hidden": false,
+  "seed": 7,
+  "salted": false,
+  "cheat": false,
+  "controller": {
+    "path": "C:\\Users\\maxim\\Desktop\\hack\\control\\controller.py",
+    "sha256": "526629b0fa4befab"
+  },
+  "counted": true,
+  "end_reason": "missions_done",
+  "error": null,
+  "ticks": 14377,
+  "missions": [
+    {
+      "type": "mission",
+      "id": "m1",
+      "from": "warehouse",
+      "to": "shop_a",
+      "t_start": 0.0,
+      "t_end": 722.6,
+      "t_arrival": 721.7,
+      "max_hold_dist": 0.0046,
+      "deadline_s": 1003.5,
+      "reference_length_m": 174.317,
+      "delivered": true,
+      "reason": "delivered"
+    },
+    {
+      "type": "mission",
+      "id": "m2",
+      "from": "shop_a",
+      "to": "warehouse",
+      "t_start": 722.7,
+      "t_end": 1437.6,
+      "t_arrival": 1436.7,
+      "max_hold_dist": 0.0053,
+      "deadline_s": 1003.0,
+      "reference_length_m": 174.271,
+      "delivered": true,
+      "reason": "delivered"
+    }
+  ],
+  "score": {
+    "total": 75.0,
+    "raw_sum": 75.0,
+    "fatal": false,
+    "fatal_t": null,
+    "counted": true,
+    "deliveries": 2,
+    "not_counted_blocks": [],
+    "blocks": {
+      "delivery": 40.0,
+      "efficiency": 0.0,
+      "safety": 15.0,
+      "rules": 10.0,
+      "pose": 10.0,
+      "collisions": 0.0
+    },
+    "max": {
+      "delivery": 40.0,
+      "efficiency": 15.0,
+      "safety": 25.0,
+      "rules": 10.0,
+      "pose": 10.0,
+      "collisions": 0.0
+    },
+    "missions": [
+      {
+        "id": "m1",
+        "delivered": true,
+        "t_start": 0.0,
+        "t_arrival": 721.7,
+        "time_s": 721.7,
+        "ratio": 4.6039,
+        "efficiency": 0.0,
+        "reason": "delivered"
+      },
+      {
+        "id": "m2",
+        "delivered": true,
+        "t_start": 722.7,
+        "t_arrival": 1436.7,
+        "time_s": 714.0,
+        "ratio": 4.5559,
+        "efficiency": 0.0,
+        "reason": "delivered"
+      }
+    ],
+    "episodes": [
+      {
+        "type": "person_close_pass",
+        "block": "safety",
+        "t_start": 1060.4,
+        "t_end": 1060.9,
+        "x": 143.45,
+        "y": 150.55,
+        "cost": -10.0
+      }
+    ],
+    "top_episodes": [
+      {
+        "type": "person_close_pass",
+        "block": "safety",
+        "t_start": 1060.4,
+        "t_end": 1060.9,
+        "x": 143.45,
+        "y": 150.55,
+        "cost": -10.0
+      }
+    ]
+  },
+  "step_time_ms": {
+    "n": 14377,
+    "mean": 1.583,
+    "max": 47.889
+  },
+  "wall_time_s": 40.996,
+  "wall_limit_s": 600.0,
+  "sandbox_violations": [],
+  "controller_stderr_tail": "",
+  "log": "test-results/engineering/v_lidar_30.jsonl",
+  "test_profile": {
+    "id": "v_lidar_30",
+    "source": "engineering",
+    "profile": {
+      "base": "04_busy_yard",
+      "title": "Слепой сектор лидара 108°",
+      "sector": [
+        90,
+        198
+      ]
+    },
+    "official": false,
+    "base_scenario": "04_busy_yard",
+    "deadline_multiplier": 5,
+    "adapter_sha256": "16d20e935fa3bcbabdb69f32eeb4e7669371c6d830bb7224d2b31972b168ad83"
+  },
+  "engineering_metrics": {
+    "localization_events": 0,
+    "acquisition_errors_m": [],
+    "search_motion_ticks": 0,
+    "lost_ticks": 0
+  }
+}

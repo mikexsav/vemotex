@@ -1,0 +1,6 @@
+[Unit]
+Description=Renew VeMOtex TLS certificate
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/opt/vector-certbot/bin/certbot renew --quiet --deploy-hook "systemctl reload nginx"

@@ -1,0 +1,18 @@
+[Unit]
+Description=AMR Dispatch API
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/amr-dispatch/server
+ExecStart=/opt/amr-dispatch/.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=3
+User=amr-dispatch
+Group=amr-dispatch
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/amr-dispatch/server
+
+[Install]
+WantedBy=multi-user.target

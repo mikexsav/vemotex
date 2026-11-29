@@ -1,0 +1,130 @@
+{
+  "schema": "amr-1.0",
+  "amrsim": "0.2.0",
+  "package_hash": "b28d6bad9e24a456",
+  "scenario": "v_unknown_start",
+  "scenario_sha": "a9a471e61cbcd306",
+  "hidden": false,
+  "seed": 7,
+  "salted": false,
+  "cheat": false,
+  "controller": {
+    "path": "C:\\Users\\maxim\\Desktop\\hack\\control\\controller.py",
+    "sha256": "526629b0fa4befab"
+  },
+  "counted": true,
+  "end_reason": "missions_done",
+  "error": null,
+  "ticks": 3283,
+  "missions": [
+    {
+      "type": "mission",
+      "id": "m1",
+      "from": "warehouse",
+      "to": "shop_a",
+      "t_start": 0.0,
+      "t_end": 159.6,
+      "t_arrival": 158.7,
+      "max_hold_dist": 0.0154,
+      "deadline_s": 1003.5,
+      "reference_length_m": 174.317,
+      "delivered": true,
+      "reason": "delivered"
+    },
+    {
+      "type": "mission",
+      "id": "m2",
+      "from": "shop_a",
+      "to": "warehouse",
+      "t_start": 159.7,
+      "t_end": 328.2,
+      "t_arrival": 327.3,
+      "max_hold_dist": 0.0017,
+      "deadline_s": 1003.0,
+      "reference_length_m": 174.271,
+      "delivered": true,
+      "reason": "delivered"
+    }
+  ],
+  "score": {
+    "total": 99.39,
+    "raw_sum": 99.386,
+    "fatal": false,
+    "fatal_t": null,
+    "counted": true,
+    "deliveries": 2,
+    "not_counted_blocks": [],
+    "blocks": {
+      "delivery": 40.0,
+      "efficiency": 14.386,
+      "safety": 25.0,
+      "rules": 10.0,
+      "pose": 10.0,
+      "collisions": 0.0
+    },
+    "max": {
+      "delivery": 40.0,
+      "efficiency": 15.0,
+      "safety": 25.0,
+      "rules": 10.0,
+      "pose": 10.0,
+      "collisions": 0.0
+    },
+    "missions": [
+      {
+        "id": "m1",
+        "delivered": true,
+        "t_start": 0.0,
+        "t_arrival": 158.7,
+        "time_s": 158.7,
+        "ratio": 1.0124,
+        "efficiency": 0.9876236970576595,
+        "reason": "delivered"
+      },
+      {
+        "id": "m2",
+        "delivered": true,
+        "t_start": 159.7,
+        "t_arrival": 327.3,
+        "time_s": 167.6,
+        "ratio": 1.0694,
+        "efficiency": 0.9305667609642452,
+        "reason": "delivered"
+      }
+    ],
+    "episodes": [],
+    "top_episodes": []
+  },
+  "step_time_ms": {
+    "n": 3283,
+    "mean": 1.794,
+    "max": 793.684
+  },
+  "wall_time_s": 8.499,
+  "wall_limit_s": 600.0,
+  "sandbox_violations": [],
+  "controller_stderr_tail": "",
+  "log": "test-results/engineering/v_unknown_start.jsonl",
+  "test_profile": {
+    "id": "v_unknown_start",
+    "source": "engineering",
+    "profile": {
+      "base": "01_clear",
+      "title": "Неизвестная начальная позиция",
+      "unknown": true,
+      "gnss_until": 10
+    },
+    "official": false,
+    "base_scenario": "01_clear",
+    "deadline_multiplier": 5,
+    "adapter_sha256": "16d20e935fa3bcbabdb69f32eeb4e7669371c6d830bb7224d2b31972b168ad83"
+  },
+  "engineering_metrics": {
+    "localization_events": 1,
+    "acquisition_errors_m": [
+      0.007
+    ],
+    "search_motion_ticks": 19,
+    "lost_ticks": 0
+  }
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+<title>VeMOtex</title>
+<desc>Минималистичный знак автономного движения: контур маршрута со стрелкой и двумя точками внутри.</desc>
+<g stroke="#202226" stroke-linecap="round" stroke-linejoin="round">
+<path d="M392 184V151C392 117 365 90 331 90H157C123 90 96 117 96 151V361C96 395 123 422 157 422H315C335 422 351 414 365 400L418 347" stroke-width="48"/>
+<path d="M376 303L420 347L376 391" stroke-width="48"/>
+<path d="M174 310V241C174 222 189 207 208 207H291C309 207 324 222 324 241V273" stroke-width="18"/>
+</g>
+<circle cx="174" cy="325" r="17" fill="#202226"/>
+<circle cx="324" cy="286" r="17" fill="#202226"/>
+</svg>
