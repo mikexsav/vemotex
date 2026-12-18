@@ -55,6 +55,17 @@ class WorkflowTests(unittest.TestCase):
             token = self.client.post('/api/auth/guest').json()['token']
         with patch.object(app, 'GUEST_LOGIN_ENABLED', False):
             self.assertEqual(self.client.get('/api/workspace', headers={'Authorization': 'Bearer ' + token}).status_code, 401)
+    def test_guest_login_sets_a_secure_cookie_on_https(self):
+        with patch.object(app, 'GUEST_LOGIN_ENABLED', True):
+            with TestClient(app.app, base_url='https://example.test') as client:
+                response = client.post('/api/auth/guest')
+                self.assertEqual(response.status_code, 200)
+                cookie = response.headers['set-cookie'].lower()
+                self.assertIn('; secure', cookie)
+                self.assertIn('; httponly', cookie)
+                self.assertIn('; samesite=strict', cookie)
+                self.assertEqual(client.get('/api/auth/me').json()['code'], 'guest')
+
     def test_real_artifacts_only(self):
         self.login()
         data=self.client.get('/api/workspace').json()
