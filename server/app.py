@@ -30,6 +30,8 @@ ARTIFACTS = ROOT / "artifacts"
 SIMULATOR = Path(os.environ.get("AMRSIM_ROOT", BASE / "simulator"))
 CONTROL = BASE
 SESSION_SECONDS = 12 * 3600
+GUEST_LOGIN_ENABLED = os.environ.get("VEMOTEX_GUEST_LOGIN") == "1"
+GUEST_CODE = "guest"
 DEFAULT_PREFS = dict(route=True, estimate=True, pedestrians=True, zones=True, labels=True, speed=10, step=5, pause_critical=True)
 SCENARIOS = ["01_clear", "02_gnss_shadow", "03_fog_snow", "04_busy_yard"]
 RUN_LOCK = threading.Lock()
@@ -205,6 +207,10 @@ class Login(BaseModel):
 def health():
     return {"status":"ok","version":"4.0"}
 
+@app.get("/api/auth/options")
+def auth_options():
+    return {"guest": GUEST_LOGIN_ENABLED}
+
 def create_session(conn, employee, request: Request, response: Response):
     token = secrets.token_urlsafe(40)
     conn.execute("DELETE FROM sessions WHERE expires<?", (time.time(),))
@@ -232,6 +238,21 @@ def login(data: Login, request: Request, response: Response):
             conn.execute("INSERT INTO login_attempts VALUES(?,?)",(client,time.time()))
             conn.commit()
             raise HTTPException(401,"Неверный код сотрудника или пароль")
+        return create_session(conn, employee, request, response)
+
+@app.post("/api/auth/guest")
+def guest_login(request: Request, response: Response):
+    if not GUEST_LOGIN_ENABLED:
+        raise HTTPException(404, "Гостевой вход отключён")
+    with db() as conn:
+        employee = conn.execute("SELECT * FROM employees WHERE code=?", (GUEST_CODE,)).fetchone()
+        if employee is None:
+            salt = secrets.token_hex(16)
+            conn.execute(
+                "INSERT OR IGNORE INTO employees VALUES(?,?,?,?,?)",
+                (GUEST_CODE, "Гость", "dispatcher", salt, password_hash(secrets.token_urlsafe(32), salt)),
+            )
+            employee = conn.execute("SELECT * FROM employees WHERE code=?", (GUEST_CODE,)).fetchone()
         return create_session(conn, employee, request, response)
 
 @app.get("/api/auth/me")
