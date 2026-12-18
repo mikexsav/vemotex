@@ -190,7 +190,7 @@ def user(request: Request):
     token=request.headers.get("authorization","").removeprefix("Bearer ").strip() or request.cookies.get("vector_session","")
     with db() as conn:
         employee=conn.execute("SELECT e.code,e.name,e.role FROM sessions s JOIN employees e ON e.code=s.employee WHERE s.token_hash=? AND s.expires>?",(hashlib.sha256(token.encode()).hexdigest(),time.time())).fetchone()
-    if not employee:
+    if not employee or (employee["code"] == GUEST_CODE and not GUEST_LOGIN_ENABLED):
         raise HTTPException(401,"Войдите по коду сотрудника")
     return dict(employee)
 
