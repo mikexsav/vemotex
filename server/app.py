@@ -205,6 +205,20 @@ class Login(BaseModel):
 def health():
     return {"status":"ok","version":"4.0"}
 
+def create_session(conn, employee, request: Request, response: Response):
+    token = secrets.token_urlsafe(40)
+    conn.execute("DELETE FROM sessions WHERE expires<?", (time.time(),))
+    conn.execute(
+        "INSERT INTO sessions VALUES(?,?,?)",
+        (hashlib.sha256(token.encode()).hexdigest(), employee["code"], time.time() + SESSION_SECONDS),
+    )
+    audit(conn, employee["code"], "Вход в систему", employee["role"])
+    response.set_cookie(
+        "vector_session", token, max_age=SESSION_SECONDS, httponly=True,
+        samesite="strict", secure=request.url.scheme == "https",
+    )
+    return {"token": token, "user": {key: employee[key] for key in ("code", "name", "role")}}
+
 @app.post("/api/auth/login")
 def login(data: Login, request: Request, response: Response):
     client=(request.client.host if request.client else "unknown")+":"+data.code.strip().lower()
@@ -218,12 +232,7 @@ def login(data: Login, request: Request, response: Response):
             conn.execute("INSERT INTO login_attempts VALUES(?,?)",(client,time.time()))
             conn.commit()
             raise HTTPException(401,"Неверный код сотрудника или пароль")
-        token=secrets.token_urlsafe(40)
-        conn.execute("DELETE FROM sessions WHERE expires<?",(time.time(),))
-        conn.execute("INSERT INTO sessions VALUES(?,?,?)",(hashlib.sha256(token.encode()).hexdigest(),employee["code"],time.time()+SESSION_SECONDS))
-        audit(conn,employee["code"],"Вход в систему",employee["role"])
-    response.set_cookie("vector_session",token,max_age=SESSION_SECONDS,httponly=True,samesite="strict",secure=request.url.scheme=="https")
-    return {"token":token,"user":{k:employee[k] for k in ("code","name","role")}}
+        return create_session(conn, employee, request, response)
 
 @app.get("/api/auth/me")
 def me(employee=Depends(user)):
