@@ -186,8 +186,12 @@ async def headers(request: Request, call_next):
         response.headers["Cache-Control"]="no-store"
     return response
 
+def session_token(request: Request):
+    authorization = request.headers.get("authorization", "")
+    return authorization.removeprefix("Bearer ").strip() or request.cookies.get("vector_session", "")
+
 def user(request: Request):
-    token=request.headers.get("authorization","").removeprefix("Bearer ").strip() or request.cookies.get("vector_session","")
+    token = session_token(request)
     with db() as conn:
         employee=conn.execute("SELECT e.code,e.name,e.role FROM sessions s JOIN employees e ON e.code=s.employee WHERE s.token_hash=? AND s.expires>?",(hashlib.sha256(token.encode()).hexdigest(),time.time())).fetchone()
     if not employee or (employee["code"] == GUEST_CODE and not GUEST_LOGIN_ENABLED):
@@ -261,7 +265,7 @@ def me(employee=Depends(user)):
 
 @app.post("/api/auth/logout")
 def logout(request:Request,response:Response,employee=Depends(user)):
-    token=request.headers.get("authorization","").removeprefix("Bearer ").strip() or request.cookies.get("vector_session","")
+    token = session_token(request)
     with db() as conn:
         conn.execute("DELETE FROM sessions WHERE token_hash=?",(hashlib.sha256(token.encode()).hexdigest(),))
     response.delete_cookie("vector_session")
