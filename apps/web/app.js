@@ -264,7 +264,7 @@ $('#home-open').onclick=()=>S.selected&&loadRun(S.selected.id);$('#similar-run')
 $('#refresh').onclick=refresh;for(const id of ['run-search','controller-filter'])$('#'+id).addEventListener(id.includes('search')?'input':'change',renderRuns);for(const id of ['trip-search','trip-filter'])$('#'+id).addEventListener(id.includes('search')?'input':'change',renderTrips);for(const id of ['episode-search','episode-filter'])$('#'+id).addEventListener(id.includes('search')?'input':'change',renderEpisodes);
 api('/auth/me').then(enter).catch(showLogin);
 api('/auth/options').then(options => {
- $('#login-guest').classList.toggle('hidden', !options.guest);
+ for (const id of ['#login-guest', '#guest-note']) $(id).classList.toggle('hidden', !options.guest);
 }).catch(() => {});
 
 // Search results and freshly opened inspectors retain keyboard access and offline state.
