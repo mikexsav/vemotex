@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from fastapi.testclient import TestClient
 import app
 
@@ -38,6 +39,22 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.client.get('/api/audit').status_code,403)
         self.assertEqual(self.client.post('/api/jobs',json={'scenario':'01_clear'}).status_code,403)
         self.assertEqual(self.client.post('/api/import',json={'report':'{}','log':'{}'}).status_code,403)
+    def test_guest_login_grants_dispatcher_access_only_when_enabled(self):
+        with patch.object(app, 'GUEST_LOGIN_ENABLED', False):
+            self.assertEqual(self.client.get('/api/auth/options').json(), {'guest': False})
+            self.assertEqual(self.client.post('/api/auth/guest').status_code, 404)
+        with patch.object(app, 'GUEST_LOGIN_ENABLED', True):
+            self.assertEqual(self.client.get('/api/auth/options').json(), {'guest': True})
+            response = self.client.post('/api/auth/guest')
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()['user'], {'code': 'guest', 'name': 'Гость', 'role': 'dispatcher'})
+            self.assertEqual(self.client.get('/api/workspace').status_code, 200)
+            self.assertEqual(self.client.get('/api/audit').status_code, 200)
+            self.assertEqual(self.client.post('/api/auth/logout').status_code, 200)
+            self.assertEqual(self.client.get('/api/workspace').status_code, 401)
+            token = self.client.post('/api/auth/guest').json()['token']
+        with patch.object(app, 'GUEST_LOGIN_ENABLED', False):
+            self.assertEqual(self.client.get('/api/workspace', headers={'Authorization': 'Bearer ' + token}).status_code, 401)
     def test_real_artifacts_only(self):
         self.login()
         data=self.client.get('/api/workspace').json()
