@@ -19,7 +19,29 @@ function toast(t){$('#toast').textContent=t;$('#toast').classList.remove('hidden
 async function api(path,options={}){if(S.user&&!S.online&&options.method&&options.method!=='GET'&&path!=='/auth/logout')throw Error('Нет связи с сервером. Дождитесь восстановления подключения.');const response=await fetch('/api'+path,{...options,headers:{'Content-Type':'application/json',...options.headers},credentials:'same-origin',signal:AbortSignal.timeout(30000)});if(!response.ok){const result=await response.json().catch(()=>({}));if(response.status===401&&path!='/auth/login')showLogin();throw Error(typeof result.detail==='string'?result.detail:'Ошибка запроса: '+response.status);}return response.json();}
 function showLogin(){setMenu(false);runRequest++;S.snapshot=null;S.run=null;S.selected=null;S.runs=[];S.jobs=[];S.trips=[];S.episodes=[];S.routes=[];S.notifications=[];S.online=false;S.user=null;S.playing=false;clearInterval(pollTimer);$('#app').classList.add('hidden');$('#login-screen').classList.remove('hidden');$('#login-password').value='';}
 async function enter(user){S.user=user;$('#workspace-loading').classList.remove('hidden');$('#connection-error').classList.add('hidden');$('#login-screen').classList.add('hidden');$('#app').classList.remove('hidden');$('#profile-label').textContent=user.name+' · '+user.code;$('.avatar').textContent=user.role==='dispatcher'?'ДС':'ОП';$$('.dispatcher-only').forEach(el=>el.classList.toggle('hidden',user.role!=='dispatcher'));S.prefs=await api('/preferences');$('#speed').value=String(S.prefs.speed);populateSettings();syncMapControls();changeView('home');await refresh();$('#workspace-loading').classList.add('hidden');clearInterval(pollTimer);pollTimer=setInterval(refresh,4000);}
-$('#login-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#login-error').textContent='';try{const r=await api('/auth/login',{method:'POST',body:JSON.stringify({code:$('#login-code').value.trim(),password:$('#login-password').value})});$('#login-password').value='';await enter(r.user);}catch(error){$('#login-error').textContent=error.message;}finally{b.disabled=false;}};
+async function signIn(path, body) {
+ const submit = $('#login-form [type="submit"]');
+ if (submit.disabled) return;
+ submit.disabled = true;
+ const message = $('#login-error');
+ message.textContent = '';
+ try {
+  const session = await api(path, {method:'POST', body});
+  $('#login-password').value = '';
+  await enter(session.user);
+ } catch (error) {
+  message.textContent = error.message;
+ } finally {
+  submit.disabled = false;
+ }
+}
+$('#login-form').onsubmit = event => {
+ event.preventDefault();
+ signIn('/auth/login', JSON.stringify({
+  code: $('#login-code').value.trim(),
+  password: $('#login-password').value,
+ }));
+};
 $('#show-password').onclick=()=>{const visible=$('#login-password').type==='password';$('#login-password').type=visible?'text':'password';$('#show-password').setAttribute('aria-label',visible?'Скрыть пароль':'Показать пароль');$('#show-password').setAttribute('aria-pressed',String(visible));};
 $('#logout').onclick=async()=>{try{await api('/auth/logout',{method:'POST'});}finally{showLogin();}};
 $('#profile-button').onclick=()=>changeView('settings');
