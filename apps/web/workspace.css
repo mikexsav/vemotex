@@ -133,6 +133,7 @@ footer { color: var(--muted); font-size: 11px; margin-top: 28px; }
 .login-card h1 { font-size: 29px; }
 .login-card label { font-size: 13px; }
 .login-card small { color: #596779; }
+.login-actions { display: grid; gap: 10px; }
 /* Motion is restricted to user feedback, never repeated on polling updates. */
 button, a.button, input, select {
   transition: background-color var(--motion), border-color var(--motion), color var(--motion), box-shadow var(--motion), transform var(--motion);

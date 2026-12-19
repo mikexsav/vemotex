@@ -21,8 +21,9 @@ function showLogin(){setMenu(false);runRequest++;S.snapshot=null;S.run=null;S.se
 async function enter(user){S.user=user;$('#workspace-loading').classList.remove('hidden');$('#connection-error').classList.add('hidden');$('#login-screen').classList.add('hidden');$('#app').classList.remove('hidden');$('#profile-label').textContent=user.name+' · '+user.code;$('.avatar').textContent=user.role==='dispatcher'?'ДС':'ОП';$$('.dispatcher-only').forEach(el=>el.classList.toggle('hidden',user.role!=='dispatcher'));S.prefs=await api('/preferences');$('#speed').value=String(S.prefs.speed);populateSettings();syncMapControls();changeView('home');await refresh();$('#workspace-loading').classList.add('hidden');clearInterval(pollTimer);pollTimer=setInterval(refresh,4000);}
 async function signIn(path, body) {
  const submit = $('#login-form [type="submit"]');
+ const guest = $('#login-guest');
  if (submit.disabled) return;
- submit.disabled = true;
+ submit.disabled = guest.disabled = true;
  const message = $('#login-error');
  message.textContent = '';
  try {
@@ -32,7 +33,7 @@ async function signIn(path, body) {
  } catch (error) {
   message.textContent = error.message;
  } finally {
-  submit.disabled = false;
+  submit.disabled = guest.disabled = false;
  }
 }
 $('#login-form').onsubmit = event => {
@@ -42,6 +43,7 @@ $('#login-form').onsubmit = event => {
   password: $('#login-password').value,
  }));
 };
+$('#login-guest').onclick = () => signIn('/auth/guest');
 $('#show-password').onclick=()=>{const visible=$('#login-password').type==='password';$('#login-password').type=visible?'text':'password';$('#show-password').setAttribute('aria-label',visible?'Скрыть пароль':'Показать пароль');$('#show-password').setAttribute('aria-pressed',String(visible));};
 $('#logout').onclick=async()=>{try{await api('/auth/logout',{method:'POST'});}finally{showLogin();}};
 $('#profile-button').onclick=()=>changeView('settings');
@@ -261,6 +263,9 @@ document.addEventListener('click',async e=>{const el=e.target.closest('button,tr
 $('#home-open').onclick=()=>S.selected&&loadRun(S.selected.id);$('#similar-run').onclick=()=>{changeView('launch');$('#launch-scenario').value=S.selected.scenario;$('#launch-controller').value=S.selected.family==='baseline'?'baseline':'vector';$('#launch-seed').value=S.selected.seed;};
 $('#refresh').onclick=refresh;for(const id of ['run-search','controller-filter'])$('#'+id).addEventListener(id.includes('search')?'input':'change',renderRuns);for(const id of ['trip-search','trip-filter'])$('#'+id).addEventListener(id.includes('search')?'input':'change',renderTrips);for(const id of ['episode-search','episode-filter'])$('#'+id).addEventListener(id.includes('search')?'input':'change',renderEpisodes);
 api('/auth/me').then(enter).catch(showLogin);
+api('/auth/options').then(options => {
+ $('#login-guest').classList.toggle('hidden', !options.guest);
+}).catch(() => {});
 
 // Search results and freshly opened inspectors retain keyboard access and offline state.
 document.addEventListener('input',()=>accessibleTables());
