@@ -28,7 +28,7 @@ BASE = ROOT.parent
 DATABASE = Path(os.environ.get("VECTOR_DATABASE", ROOT / "vector.db"))
 ARTIFACTS = ROOT / "artifacts"
 SIMULATOR = Path(os.environ.get("AMRSIM_ROOT", BASE / "simulator"))
-CONTROL = BASE
+CONTROL = Path(os.environ.get("VEMOTEX_CONTROLLER_DIR", BASE)).resolve()
 SESSION_SECONDS = 12 * 3600
 GUEST_LOGIN_ENABLED = os.environ.get("VEMOTEX_GUEST_LOGIN") == "1"
 GUEST_CODE = "guest"
