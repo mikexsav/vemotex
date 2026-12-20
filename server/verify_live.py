@@ -25,9 +25,10 @@ def main():
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
 
-    dispatcher=call("/auth/login",data={"code":"дис","password":"2026"})["token"]
-    operator=call("/auth/login",data={"code":"оп","password":"2026"})["token"]
+    dispatcher = call("/auth/login", data={"code": "дис", "password": "2026"})["token"]
+    operator = None
     try:
+        operator = call("/auth/login", data={"code": "оп", "password": "2026"})["token"]
         initial=call("/workspace",operator)
         assert initial["simulator_available"]
         job=call("/jobs",dispatcher,{"scenario":"02_gnss_shadow","controller":"vector","seed":42})["job_id"]
@@ -50,8 +51,11 @@ def main():
             except urllib.error.HTTPError as error:assert error.code==403
         print("PASS: operator cannot launch or access audit",flush=True)
     finally:
-        call("/auth/logout",dispatcher,{})
-        call("/auth/logout",operator,{})
+        try:
+            if operator:
+                call("/auth/logout", operator, {})
+        finally:
+            call("/auth/logout", dispatcher, {})
 
 
 if __name__ == "__main__":
