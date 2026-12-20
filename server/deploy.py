@@ -1,11 +1,15 @@
 """Deploy VeMOtex and genuine simulator artifacts. Password only from environment."""
 import os
+from ipaddress import IPv4Address
 from pathlib import Path
 import paramiko
 
 ROOT=Path(__file__).resolve().parent.parent
 SIM = Path(os.environ.get("AMRSIM_ROOT", ROOT / "simulator")).expanduser()
-HOST=os.environ.get("AMR_DEPLOY_HOST","194.67.113.113")
+try:
+    HOST = str(IPv4Address(os.environ.get("AMR_DEPLOY_HOST", "194.67.113.113")))
+except ValueError:
+    raise SystemExit("AMR_DEPLOY_HOST must be an IPv4 address") from None
 required_simulator_files = (
     "amrsim/__main__.py", "baseline/controller.py",
     "scenarios/01_clear.json", "scenarios/02_gnss_shadow.json",
@@ -64,8 +68,13 @@ for folder in ("amrsim","baseline","scenarios"):
 if debug_apks:
     put(debug_apks[0], "/opt/amr-dispatch/apps/web/downloads/vektor.apk")
 put(ROOT/"server/deploy/amr-dispatch.service","/etc/systemd/system/amr-dispatch.service")
-put(ROOT/"server/deploy/nginx.conf","/etc/nginx/sites-available/amr-dispatch-tls")
-put(ROOT/"server/deploy/nginx-bootstrap.conf","/etc/nginx/sites-available/amr-dispatch-bootstrap")
+for filename, site in (
+    ("nginx.conf", "amr-dispatch-tls"),
+    ("nginx-bootstrap.conf", "amr-dispatch-bootstrap"),
+):
+    template = (ROOT / "server/deploy" / filename).read_text()
+    with sftp.file("/etc/nginx/sites-available/" + site, "w") as destination:
+        destination.write(template.replace("__VEMOTEX_HOST__", HOST).encode())
 put(ROOT/"server/deploy/vector-cert-renew.service","/etc/systemd/system/vector-cert-renew.service")
 put(ROOT/"server/deploy/vector-cert-renew.timer","/etc/systemd/system/vector-cert-renew.timer")
 sftp.close()
