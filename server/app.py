@@ -26,7 +26,7 @@ from engineering_runner import PROFILES
 ROOT = Path(__file__).resolve().parent
 BASE = ROOT.parent
 DATABASE = Path(os.environ.get("VECTOR_DATABASE", ROOT / "vector.db"))
-ARTIFACTS = ROOT / "artifacts"
+ARTIFACTS = Path(os.environ.get("VEMOTEX_ARTIFACTS_DIR", ROOT / "artifacts")).resolve()
 SIMULATOR = Path(os.environ.get("AMRSIM_ROOT", BASE / "simulator"))
 CONTROL = Path(os.environ.get("VEMOTEX_CONTROLLER_DIR", BASE)).resolve()
 SESSION_SECONDS = 12 * 3600
