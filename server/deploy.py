@@ -4,8 +4,20 @@ from pathlib import Path
 import paramiko
 
 ROOT=Path(__file__).resolve().parent.parent
-SIM=Path(os.environ.get("AMRSIM_ROOT",r"C:\Users\maxim\Downloads\doc-1790342627\amrsim-participants"))
+SIM = Path(os.environ.get("AMRSIM_ROOT", ROOT / "simulator")).expanduser()
 HOST=os.environ.get("AMR_DEPLOY_HOST","194.67.113.113")
+required_simulator_files = (
+    "amrsim/__main__.py", "baseline/controller.py",
+    "scenarios/01_clear.json", "scenarios/02_gnss_shadow.json",
+    "scenarios/03_fog_snow.json", "scenarios/04_busy_yard.json",
+)
+missing = [name for name in required_simulator_files if not (SIM / name).is_file()]
+if missing:
+    raise SystemExit("Check AMRSIM_ROOT. Missing simulator files: " + ", ".join(missing))
+debug_apks = sorted((ROOT / "apps/android/build/outputs/apk/debug").glob("*-debug.apk"))
+if len(debug_apks) > 1:
+    raise SystemExit("Expected at most one Android debug APK")
+
 client=paramiko.SSHClient()
 client.load_host_keys(str(Path.home()/".ssh"/"known_hosts"))
 client.set_missing_host_key_policy(paramiko.RejectPolicy())
@@ -49,9 +61,6 @@ for folder in ("amrsim","baseline","scenarios"):
     for file in (SIM/folder).rglob("*"):
         if file.is_file() and file.suffix in {".py",".json"}:
             put(file,"/opt/amr-dispatch/simulator/"+file.relative_to(SIM).as_posix())
-debug_apks=list((ROOT/"apps/android/build/outputs/apk/debug").glob("*-debug.apk"))
-if len(debug_apks) > 1:
-    raise RuntimeError("Expected at most one Android debug APK")
 if debug_apks:
     put(debug_apks[0], "/opt/amr-dispatch/apps/web/downloads/vektor.apk")
 put(ROOT/"server/deploy/amr-dispatch.service","/etc/systemd/system/amr-dispatch.service")
