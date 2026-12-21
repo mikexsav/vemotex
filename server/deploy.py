@@ -37,9 +37,10 @@ for rel in (
     "server/app.py", "server/engineering_runner.py", "server/requirements.txt",
     "apps/web/index.html", "apps/web/app.js", "apps/web/style.css",
     "apps/web/workspace.css", "apps/web/favicon.svg", "apps/web/logo.svg", "apps/web/icons.svg",
-    "controller.py", "navigation.py", "relocalization.py", "requirements.txt", "APPROACH.md",
 ):
     put(ROOT/rel,"/opt/amr-dispatch/"+rel)
+for filename in ("controller.py", "navigation.py", "relocalization.py", "APPROACH.md"):
+    put(ROOT / filename, "/opt/amr-dispatch/controller/" + filename)
 for folder in ("test-results/baseline","test-results/vector","test-results/recovery-regression","test-results/engineering","results"):
     for file in (ROOT/folder).rglob("*"):
         if file.is_file() and file.suffix in {".py",".txt",".md",".json",".jsonl"} and "__pycache__" not in file.parts and not file.name.startswith("debug_"):
