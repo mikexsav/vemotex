@@ -50,9 +50,10 @@ for folder in ("amrsim","baseline","scenarios"):
         if file.is_file() and file.suffix in {".py",".json"}:
             put(file,"/opt/amr-dispatch/simulator/"+file.relative_to(SIM).as_posix())
 debug_apks=list((ROOT/"apps/android/build/outputs/apk/debug").glob("*-debug.apk"))
-if len(debug_apks)!=1:
-    raise RuntimeError("Expected exactly one Android debug APK; build apps/android first")
-put(debug_apks[0],"/opt/amr-dispatch/apps/web/downloads/vektor.apk")
+if len(debug_apks) > 1:
+    raise RuntimeError("Expected at most one Android debug APK")
+if debug_apks:
+    put(debug_apks[0], "/opt/amr-dispatch/apps/web/downloads/vektor.apk")
 put(ROOT/"server/deploy/amr-dispatch.service","/etc/systemd/system/amr-dispatch.service")
 put(ROOT/"server/deploy/nginx.conf","/etc/nginx/sites-available/amr-dispatch-tls")
 put(ROOT/"server/deploy/nginx-bootstrap.conf","/etc/nginx/sites-available/amr-dispatch-bootstrap")
