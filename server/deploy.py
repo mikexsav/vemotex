@@ -33,7 +33,12 @@ def put(local,remote):
         try:sftp.stat(current)
         except FileNotFoundError:sftp.mkdir(current)
     sftp.put(str(local),remote)
-for rel in ("server/app.py","server/engineering_runner.py","server/requirements.txt","apps/web/index.html","apps/web/app.js","apps/web/style.css","apps/web/logo.svg","apps/web/icons.svg","controller.py","navigation.py","relocalization.py","requirements.txt","APPROACH.md"):
+for rel in (
+    "server/app.py", "server/engineering_runner.py", "server/requirements.txt",
+    "apps/web/index.html", "apps/web/app.js", "apps/web/style.css",
+    "apps/web/workspace.css", "apps/web/favicon.svg", "apps/web/logo.svg", "apps/web/icons.svg",
+    "controller.py", "navigation.py", "relocalization.py", "requirements.txt", "APPROACH.md",
+):
     put(ROOT/rel,"/opt/amr-dispatch/"+rel)
 for folder in ("test-results/baseline","test-results/vector","test-results/recovery-regression","test-results/engineering","results"):
     for file in (ROOT/folder).rglob("*"):
